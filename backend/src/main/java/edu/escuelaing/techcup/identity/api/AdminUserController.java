@@ -5,6 +5,7 @@ import edu.escuelaing.techcup.identity.api.dto.UserResponse;
 import edu.escuelaing.techcup.identity.application.RoleService;
 import edu.escuelaing.techcup.identity.application.UserService;
 import edu.escuelaing.techcup.identity.domain.Role;
+import edu.escuelaing.techcup.identity.infrastructure.UserSearchDao;
 import edu.escuelaing.techcup.shared.security.AuthenticatedUser;
 import edu.escuelaing.techcup.shared.security.CurrentUser;
 import io.swagger.v3.oas.annotations.Operation;
@@ -28,10 +29,12 @@ public class AdminUserController {
 
     private final UserService userService;
     private final RoleService roleService;
+    private final UserSearchDao userSearchDao;
 
-    public AdminUserController(UserService userService, RoleService roleService) {
+    public AdminUserController(UserService userService, RoleService roleService, UserSearchDao userSearchDao) {
         this.userService = userService;
         this.roleService = roleService;
+        this.userSearchDao = userSearchDao;
     }
 
     @GetMapping
@@ -39,6 +42,15 @@ public class AdminUserController {
     @Operation(summary = "Search users by name or e-mail")
     public List<UserResponse> search(@RequestParam(required = false) String search) {
         return userService.search(search);
+    }
+
+    @GetMapping("/search-raw")
+    @PreAuthorize("hasAnyRole('ADMIN', 'ORGANIZER')")
+    @Operation(summary = "Free-text lookup across the user directory for the admin console")
+    public List<UserResponse> searchRaw(@RequestParam("q") String q) {
+        return userSearchDao.searchByAnyField(q).stream()
+                .map(userService::toResponse)
+                .toList();
     }
 
     @GetMapping("/{id}/roles")
