@@ -49,6 +49,11 @@ app:
   institutional-domains: ${APP_INSTITUTIONAL_DOMAINS:escuelaing.edu.co,mail.escuelaing.edu.co}
   storage:
     max-file-size-bytes: 5242880
+  notifications:
+    # Credentials come from the environment only; the app refuses to start without them.
+    base-url: ${NOTIFICATION_BASE_URL:https://api.techcup-notify.io/v1}
+    api-key: ${NOTIFICATION_API_KEY}
+    signing-secret: ${NOTIFICATION_SIGNING_SECRET}
 
 springdoc:
   swagger-ui:

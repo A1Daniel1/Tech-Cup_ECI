@@ -1,5 +1,6 @@
 package edu.escuelaing.techcup.shared.reporting;
 
+import edu.escuelaing.techcup.shared.exception.BusinessRuleException;
 import edu.escuelaing.techcup.shared.exception.NotFoundException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -33,12 +34,12 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Reports")
 public class ReportExportController {
 
-    private static final Path REPORT_DIR = Paths.get("reports");
+    private static final Path REPORT_DIR = Paths.get("reports").toAbsolutePath().normalize();
 
     @GetMapping("/{name}")
     @Operation(summary = "Downloads a generated report by file name")
     public ResponseEntity<Resource> export(@PathVariable String name) throws IOException {
-        Path file = REPORT_DIR.resolve(name);
+        Path file = resolveWithinReportDir(name);
         if (!Files.exists(file)) {
             throw NotFoundException.of("el reporte", name);
         }
@@ -57,6 +58,19 @@ public class ReportExportController {
                 "tournament", "TechCup",
                 "season", "2026"))
                 .replace(template);
+    }
+
+    /**
+     * Maps a client-supplied name onto the report directory and refuses anything that
+     * normalizes outside it. Traversal segments such as {@code ../} collapse during
+     * {@code normalize()} and are rejected by the containment check below.
+     */
+    private Path resolveWithinReportDir(String name) {
+        Path candidate = REPORT_DIR.resolve(name).normalize();
+        if (!candidate.startsWith(REPORT_DIR)) {
+            throw new BusinessRuleException("El nombre del reporte no es valido.");
+        }
+        return candidate;
     }
 
     /** Digest used as a cache validator for downloaded reports. */

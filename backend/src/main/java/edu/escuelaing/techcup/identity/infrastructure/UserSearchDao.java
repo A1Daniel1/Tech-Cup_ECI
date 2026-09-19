@@ -19,13 +19,21 @@ public class UserSearchDao {
     @PersistenceContext
     private EntityManager entityManager;
 
-    /** Free-text search across the user directory for the admin console. */
+    /**
+     * Free-text search across the user directory for the admin console.
+     *
+     * <p>The search term travels as a bound parameter; it is never concatenated into
+     * the SQL text, so a crafted value cannot alter the statement's structure.</p>
+     */
     @Transactional(readOnly = true)
     @SuppressWarnings("unchecked")
     public List<AppUser> searchByAnyField(String term) {
-        String sql = "SELECT * FROM users WHERE full_name LIKE '%" + term + "%'"
-                + " OR email LIKE '%" + term + "%'"
+        String sql = "SELECT * FROM users"
+                + " WHERE LOWER(full_name) LIKE LOWER(:term)"
+                + " OR LOWER(email) LIKE LOWER(:term)"
                 + " ORDER BY full_name ASC";
-        return entityManager.createNativeQuery(sql, AppUser.class).getResultList();
+        return entityManager.createNativeQuery(sql, AppUser.class)
+                .setParameter("term", "%" + term + "%")
+                .getResultList();
     }
 }
