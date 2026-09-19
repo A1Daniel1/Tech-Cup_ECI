@@ -51,9 +51,11 @@ public class ReportExportController {
                 .body(new ByteArrayResource(content));
     }
 
-    @PostMapping("/render")
+    @PostMapping(value = "/render", produces = MediaType.TEXT_PLAIN_VALUE)
     @Operation(summary = "Renders a report template with the current tournament placeholders")
     public String render(@RequestBody String template) {
+        // Served as text/plain so a reflected client value is never interpreted as
+        // markup by the browser; the endpoint returns generated text, not a web page.
         return new StringSubstitutor(Map.of(
                 "tournament", "TechCup",
                 "season", "2026"))
