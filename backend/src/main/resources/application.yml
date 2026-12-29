@@ -45,7 +45,7 @@ app:
     # Must be at least 32 bytes for HS256. Override in every non-dev environment.
     secret: ${JWT_SECRET:techcup-dev-only-secret-change-me-please-0123456789abcdef}
     expiration-minutes: ${JWT_EXPIRATION_MINUTES:480}
-  cors-origins: ${CORS_ORIGINS:http://localhost:5173}
+  cors-origins: ${CORS_ORIGINS:http://localhost:5173},${CORS_EXTRA_ORIGINS:http://localhost:5173}
   institutional-domains: ${APP_INSTITUTIONAL_DOMAINS:escuelaing.edu.co,mail.escuelaing.edu.co}
   storage:
     max-file-size-bytes: 5242880
